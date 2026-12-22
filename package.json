@@ -4,8 +4,9 @@
   "description": "��#\u0000 \u0000M\u0000e\u0000s\u0000s\u0000a\u0000g\u0000e\u0000-\u0000S\u0000l\u0000a\u0000c\u0000k\u0000-\u0000A\u0000p\u0000p\u0000\r\u0000 \u0000",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "npx nodemon src/index.js"
+    "dev": "npm run lint:fix && npx nodemon src/index.js",
+    "lint": "eslint . ",
+    "lint:fix": "eslint . --fix"
   },
   "repository": {
     "type": "git",
@@ -21,8 +22,15 @@
   "homepage": "https://github.com/prajjwalmathur90/Message-Slack-App#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "express": "^5.3.0",
+    "http-status-codes": "^2.3.0",
     "mongoose": "^9.13.6",
     "nodemon": "^3.1.14"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }

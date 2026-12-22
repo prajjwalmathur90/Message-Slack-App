@@ -1,14 +1,21 @@
 import express from "express";
+import { StatusCodes } from "http-status-codes";
+
+import connectDB from "./config/db.config.js";
 import { PORT } from "./config/env.js";
 
 const app = express();
 
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 app.get("/ping", (_req, res) => {
-  res.status(200).json({ message: "pong!" });
+  res.status(StatusCodes.OK).json({ message: "pong!" });
 });
 
 async function startServer() {
   try {
+    await connectDB();
     app.listen(PORT, () => {
       console.log(`Server is running on: ${PORT}`);
     });
