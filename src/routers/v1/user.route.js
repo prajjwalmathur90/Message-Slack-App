@@ -1,9 +1,11 @@
 import { Router } from "express";
 
+import { signUpController } from "../../controllers/user.controller.js";
+import { userSignUpSchema } from "../../dtos/user.dto.js";
+import { validate } from "../../middleware/validator.js";
+
 const userRouter = Router();
 
-userRouter.get("/", (_req, res) => {
-  res.status(200).json({ message: "GET /users" });
-});
+userRouter.post("/", validate(userSignUpSchema), signUpController);
 
 export default userRouter;
