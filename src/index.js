@@ -6,6 +6,7 @@ import { PORT } from "./config/env.js";
 import errorHandler from "./middleware/errorHandler.middleware.js";
 import notFound from "./middleware/notFound.middleware.js";
 import apiRouter from "./routers/api.route.js";
+import bullServerAdapter from "./config/bullBoard.config.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/ping", (_req, res) => {
   res.status(StatusCodes.OK).json({ message: "pong!" });
 });
 
+app.use("/ui", bullServerAdapter.getRouter());
 app.use("/api", apiRouter);
 
 app.use(notFound);
@@ -24,7 +26,7 @@ app.use(errorHandler);
 async function startServer() {
   try {
     await connectDB();
-    app.listen(PORT, () => {
+    app.listen(PORT, async () => {
       console.log(`Server is running on: ${PORT}`);
     });
   } catch (err) {

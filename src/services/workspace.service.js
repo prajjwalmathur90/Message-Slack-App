@@ -4,12 +4,14 @@ import { v4 as uuidv4 } from "uuid";
 import channelRepository from "../repositories/channel.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
 import ClientError from "../utils/errors/clientError.js";
+import { addEmailToMailQueue } from "../producers/mailQueue.producer.js";
+import { MAIL_ID } from "../config/env.js";
 
-function getMemberIdString(member) {
+export function getMemberIdString(member) {
   return (member.memberId?._id ?? member.memberId)?.toString();
 }
 
-function isUserMemberOfWorkspace(workspace, userId) {
+export function isUserMemberOfWorkspace(workspace, userId) {
   return workspace.members.some(
     (member) => getMemberIdString(member) === userId?.toString(),
   );
@@ -162,11 +164,24 @@ export async function addMemberToWorkspaceService(
     });
   }
 
-  return await workspaceRepository.addMemberToWorkspace(
+  const response = await workspaceRepository.addMemberToWorkspace(
     workspaceId,
     memberId,
     role,
   );
+
+  const addedMember = response.members.find(
+    (member) => getMemberIdString(member) === memberId?.toString(),
+  );
+
+  await addEmailToMailQueue({
+    from: MAIL_ID,
+    to: addedMember?.memberId?.email,
+    subject: "User added to workspace",
+    text: `Congratulations!!! Your are added to the workspace ${workspace.name}`,
+  });
+
+  return response;
 }
 
 export async function addChannelToWorkspaceService(
