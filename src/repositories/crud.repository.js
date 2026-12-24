@@ -12,6 +12,15 @@ export default function crudRepository(model) {
     delete: async function (id) {
       return await model.findByIdAndDelete(id);
     },
+    deleteMany: async function (modelIds) {
+      const response = await model.deleteMany({
+        _id: {
+          $in: modelIds,
+        },
+      });
+
+      return response;
+    },
     update: async function (id, data) {
       return await model.findByIdAndUpdate(id, data, { new: true });
     },

@@ -1,6 +1,8 @@
 import { StatusCodes } from "http-status-codes";
-import { JWT_SECRET } from "../config/env";
-import { userRepository } from "../repositories/user.repository";
+import jwt from "jsonwebtoken";
+
+import { JWT_SECRET } from "../config/env.js";
+import { userRepository } from "../repositories/user.repository.js";
 
 export async function isAuthenticated(req, res, next) {
   try {
@@ -23,6 +25,13 @@ export async function isAuthenticated(req, res, next) {
     }
 
     const user = await userRepository.getById(response.id);
+    if (!user) {
+      return res.status(StatusCodes.FORBIDDEN).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
     req.user = user.id;
 
     next();

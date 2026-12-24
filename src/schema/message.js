@@ -7,7 +7,7 @@ const messageSchema = new mongoose.Schema(
       required: [true, "Message Body is required"],
     },
     image: {
-      type: string,
+      type: String,
     },
     channelId: {
       type: mongoose.Schema.Types.ObjectId,

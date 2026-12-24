@@ -1,16 +1,36 @@
 import { StatusCodes } from "http-status-codes";
 
-import Channel from "../schema/channel.js";
 import User from "../schema/user.js";
 import Workspace from "../schema/workspace.js";
 import ClientError from "../utils/errors/clientError.js";
-import crudRepository from "./crud.repository.js";
 import channelRepository from "./channel.repository.js";
+import crudRepository from "./crud.repository.js";
+
+const WORKSPACE_POPULATE = [
+  { path: "members.memberId", select: "username email avatar" },
+  { path: "channels", select: "_id name" },
+];
 
 const workspaceRepository = {
   ...crudRepository(Workspace),
+  getAll: async function () {
+    return await Workspace.find().populate(WORKSPACE_POPULATE);
+  },
+  getById: async function (id) {
+    return await Workspace.findById(id).populate(WORKSPACE_POPULATE);
+  },
+  update: async function (id, data) {
+    return await Workspace.findByIdAndUpdate(id, data, {
+      returnDocument: "after",
+    }).populate(WORKSPACE_POPULATE);
+  },
+  delete: async function (id) {
+    return await Workspace.findByIdAndDelete(id).populate(WORKSPACE_POPULATE);
+  },
   getWorkspaceByName: async function (workspaceName) {
-    const workspace = await Workspace.findOne({ name: workspaceName });
+    const workspace = await Workspace.findOne({ name: workspaceName }).populate(
+      WORKSPACE_POPULATE,
+    );
 
     if (!workspace) {
       throw new ClientError({
@@ -23,7 +43,9 @@ const workspaceRepository = {
     return workspace;
   },
   getWorkspaceByJoinCode: async function (joinCode) {
-    const workspace = await Workspace.findOne({ joinCode });
+    const workspace = await Workspace.findOne({ joinCode }).populate(
+      WORKSPACE_POPULATE,
+    );
 
     if (!workspace) {
       throw new ClientError({
@@ -56,7 +78,9 @@ const workspaceRepository = {
     }
 
     const existingMember = workspace.members.find(
-      (member) => member.memberId?.toString() === memberId?.toString(),
+      (member) =>
+        (member.memberId?._id ?? member.memberId)?.toString() ===
+        memberId?.toString(),
     );
 
     if (existingMember) {
@@ -72,7 +96,8 @@ const workspaceRepository = {
       role,
     });
 
-    return await workspace.save();
+    await workspace.save();
+    return await workspace.populate(WORKSPACE_POPULATE);
   },
   addChannelToWorkSpace: async function (workspaceId, channelName) {
     const workspace =
@@ -98,15 +123,19 @@ const workspaceRepository = {
       });
     }
 
-    const channel = await channelRepository.create({ name: channelName });
+    const channel = await channelRepository.create({
+      name: channelName,
+      workspaceId: workspaceId,
+    });
     workspace.channels.push(channel._id);
 
-    return await workspace.save();
+    await workspace.save();
+    return await workspace.populate(WORKSPACE_POPULATE);
   },
   fetchAllWorkspaceByMemberId: async function (memberId) {
     const workspaces = await Workspace.find({
       "members.memberId": memberId,
-    }).populate("members.memberId", "username email avatar");
+    }).populate(WORKSPACE_POPULATE);
 
     return workspaces;
   },

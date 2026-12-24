@@ -34,7 +34,26 @@ export async function signinService(data) {
   return {
     username: user.username,
     email: user.email,
-    avatal: user.avatar,
+    avatar: user.avatar,
+    id: user._id,
     token: createJWT({ id: user._id, email: user.email }),
   };
+}
+
+export async function getUserByIdService(id) {
+  const user = await userRepository.getById(id);
+
+  if (!user) {
+    throw new ClientError({
+      message: "User not found",
+      explanation: "Invalid data sent by client",
+      statusCode: StatusCodes.NOT_FOUND,
+    });
+  }
+
+  return user;
+}
+
+export async function getAllUsersService() {
+  return await userRepository.getAll();
 }
