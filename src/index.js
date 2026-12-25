@@ -1,14 +1,19 @@
 import express from "express";
 import { StatusCodes } from "http-status-codes";
+import { Server } from "socket.io";
+import { createServer } from "http";
 
+import bullServerAdapter from "./config/bullBoard.config.js";
 import connectDB from "./config/db.config.js";
 import { PORT } from "./config/env.js";
 import errorHandler from "./middleware/errorHandler.middleware.js";
 import notFound from "./middleware/notFound.middleware.js";
 import apiRouter from "./routers/api.route.js";
-import bullServerAdapter from "./config/bullBoard.config.js";
+import messageHandlers from "./controllers/messageSocket.controller.js";
 
 const app = express();
+const server = createServer(app);
+const io = new Server(server);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -20,13 +25,18 @@ app.get("/ping", (_req, res) => {
 app.use("/ui", bullServerAdapter.getRouter());
 app.use("/api", apiRouter);
 
+io.on("connection", (socket) => {
+  console.log("User connected: ", socket.id);
+  messageHandlers(io, socket);
+});
+
 app.use(notFound);
 app.use(errorHandler);
 
 async function startServer() {
   try {
     await connectDB();
-    app.listen(PORT, async () => {
+    server.listen(PORT, async () => {
       console.log(`Server is running on: ${PORT}`);
     });
   } catch (err) {

@@ -1,6 +1,7 @@
+import { Worker } from "bullmq";
+
 import { REDIS_HOST, REDIS_PORT } from "../config/env.js";
 import mailer from "../config/mail.config.js";
-import { Worker } from "bullmq";
 
 new Worker(
   "mailQueue",

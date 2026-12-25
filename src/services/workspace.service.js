@@ -1,11 +1,11 @@
 import { StatusCodes } from "http-status-codes";
 import { v4 as uuidv4 } from "uuid";
 
+import { MAIL_ID } from "../config/env.js";
+import { addEmailToMailQueue } from "../producers/mailQueue.producer.js";
 import channelRepository from "../repositories/channel.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
 import ClientError from "../utils/errors/clientError.js";
-import { addEmailToMailQueue } from "../producers/mailQueue.producer.js";
-import { MAIL_ID } from "../config/env.js";
 
 export function getMemberIdString(member) {
   return (member.memberId?._id ?? member.memberId)?.toString();

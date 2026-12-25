@@ -10,14 +10,12 @@ import {
   getWorkspacesUserIsMemberOfController,
   updateWorkspaceController,
 } from "../../controllers/workspace.controller.js";
-
 import {
   addChannelToWorkspaceSchema,
   addMemberToWorkspaceSchema,
   updateWorkspaceSchema,
   workspaceSchema,
 } from "../../dtos/workspace.dto.js";
-
 import { isAuthenticated } from "../../middleware/auth.middleware.js";
 import { validate } from "../../middleware/validator.middleware.js";
 
