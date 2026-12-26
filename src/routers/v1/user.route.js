@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   getAllUsersController,
   getUserByIdController,
+  logoutController,
   signinController,
   signUpController,
 } from "../../controllers/user.controller.js";
@@ -14,6 +15,7 @@ const userRouter = Router();
 
 userRouter.post("/signup", validate(userSignUpSchema), signUpController);
 userRouter.post("/signin", validate(userSignInSchema), signinController);
+userRouter.post("/logout", logoutController);
 userRouter.get("/", isAuthenticated, getAllUsersController);
 userRouter.get("/:userId", isAuthenticated, getUserByIdController);
 

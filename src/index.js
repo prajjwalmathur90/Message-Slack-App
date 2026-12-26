@@ -1,15 +1,16 @@
 import express from "express";
+import { createServer } from "http";
 import { StatusCodes } from "http-status-codes";
 import { Server } from "socket.io";
-import { createServer } from "http";
 
 import bullServerAdapter from "./config/bullBoard.config.js";
 import connectDB from "./config/db.config.js";
 import { PORT } from "./config/env.js";
+import ChannelSocketHandlers from "./controllers/channelSocket.controller.js";
+import MessageSocketHandlers from "./controllers/messageSocket.controller.js";
 import errorHandler from "./middleware/errorHandler.middleware.js";
 import notFound from "./middleware/notFound.middleware.js";
 import apiRouter from "./routers/api.route.js";
-import messageHandlers from "./controllers/messageSocket.controller.js";
 
 const app = express();
 const server = createServer(app);
@@ -27,7 +28,8 @@ app.use("/api", apiRouter);
 
 io.on("connection", (socket) => {
   console.log("User connected: ", socket.id);
-  messageHandlers(io, socket);
+  MessageSocketHandlers(io, socket);
+  ChannelSocketHandlers(io, socket);
 });
 
 app.use(notFound);

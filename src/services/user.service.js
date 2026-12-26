@@ -7,7 +7,13 @@ import ClientError from "../utils/errors/clientError.js";
 
 export async function signUpService(data) {
   const newUser = await userRepository.create(data);
-  return newUser;
+  return {
+    username: newUser.username,
+    email: newUser.email,
+    avatar: newUser.avatar,
+    id: newUser._id,
+    token: createJWT({ id: newUser._id, email: newUser.email }),
+  };
 }
 
 export async function signinService(data) {

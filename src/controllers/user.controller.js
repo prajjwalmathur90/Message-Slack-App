@@ -6,9 +6,11 @@ import {
   signinService,
   signUpService,
 } from "../services/user.service.js";
+import { clearAuthCookie, setAuthCookie } from "../utils/common/auth.js";
 
 export async function signUpController(req, res) {
   const user = await signUpService(req.body);
+  setAuthCookie(res, user.token);
   return res.status(StatusCodes.CREATED).json({
     success: true,
     message: "User created successfully",
@@ -18,10 +20,20 @@ export async function signUpController(req, res) {
 
 export async function signinController(req, res) {
   const response = await signinService(req.body);
-  res.status(StatusCodes.OK).json({
+  setAuthCookie(res, response.token);
+  return res.status(StatusCodes.OK).json({
     success: true,
     message: "User signed in successfully",
     data: response,
+  });
+}
+
+export function logoutController(_req, res) {
+  clearAuthCookie(res);
+  return res.status(StatusCodes.OK).json({
+    success: true,
+    message: "User logged out successfully",
+    data: {},
   });
 }
 

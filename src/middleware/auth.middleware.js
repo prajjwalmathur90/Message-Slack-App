@@ -3,10 +3,17 @@ import jwt from "jsonwebtoken";
 
 import { JWT_SECRET } from "../config/env.js";
 import { userRepository } from "../repositories/user.repository.js";
+import {
+  AUTH_COOKIE_NAME,
+  getTokenFromCookieHeader,
+} from "../utils/common/auth.js";
 
 export async function isAuthenticated(req, res, next) {
   try {
-    const token = req.headers["x-access-token"];
+    const token =
+      req.cookies?.[AUTH_COOKIE_NAME] ||
+      getTokenFromCookieHeader(req.headers.cookie) ||
+      req.headers["x-access-token"];
 
     if (!token) {
       return res.status(StatusCodes.FORBIDDEN).json({
@@ -38,10 +45,13 @@ export async function isAuthenticated(req, res, next) {
   } catch (error) {
     console.log("Auth middleware error", error);
 
-    if (error.name === "JsonWebTokenError") {
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError"
+    ) {
       return res.status(StatusCodes.FORBIDDEN).json({
         success: false,
-        message: "Invalid token",
+        message: "Invalid or expired token",
       });
     }
 

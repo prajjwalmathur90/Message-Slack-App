@@ -1,6 +1,7 @@
 import { StatusCodes } from "http-status-codes";
 
 import channelRepository from "../repositories/channel.repository.js";
+import { MessageRepository } from "../repositories/message.repository.js";
 import ClientError from "../utils/errors/clientError.js";
 import { isUserMemberOfWorkspace } from "./workspace.service.js";
 
@@ -26,5 +27,14 @@ export async function getChannelByIdService(channelId, userId) {
     });
   }
 
-  return channel;
+  const messages = await MessageRepository.getPaginatedMessages(
+    { channelId },
+    1,
+    20,
+  );
+
+  return {
+    ...channel.toObject(),
+    messages,
+  };
 }
