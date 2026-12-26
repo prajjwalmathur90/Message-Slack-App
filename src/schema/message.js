@@ -24,6 +24,10 @@ const messageSchema = new mongoose.Schema(
       ref: "Workspace",
       required: [true, "Workspace is required"],
     },
+    editedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

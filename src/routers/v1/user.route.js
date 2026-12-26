@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getAllUsersController,
+  getMeController,
   getUserByIdController,
   logoutController,
   signinController,
@@ -17,6 +18,7 @@ userRouter.post("/signup", validate(userSignUpSchema), signUpController);
 userRouter.post("/signin", validate(userSignInSchema), signinController);
 userRouter.post("/logout", logoutController);
 userRouter.get("/", isAuthenticated, getAllUsersController);
+userRouter.get("/me", isAuthenticated, getMeController);
 userRouter.get("/:userId", isAuthenticated, getUserByIdController);
 
 export default userRouter;

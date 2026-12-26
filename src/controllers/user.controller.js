@@ -37,6 +37,20 @@ export function logoutController(_req, res) {
   });
 }
 
+export async function getMeController(req, res) {
+  const user = await getUserByIdService(req.user);
+  return res.status(StatusCodes.OK).json({
+    success: true,
+    message: "Current user fetched successfully",
+    data: {
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      avatar: user.avatar,
+    },
+  });
+}
+
 export async function getUserByIdController(req, res) {
   const response = await getUserByIdService(req.params.userId);
   return res.status(StatusCodes.OK).json({

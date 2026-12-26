@@ -11,13 +11,41 @@ const WORKSPACE_POPULATE = [
   { path: "channels", select: "_id name" },
 ];
 
+async function pruneOrphanedMembers(workspace) {
+  if (!workspace || !Array.isArray(workspace.members)) {
+    return workspace;
+  }
+
+  const validMembers = workspace.members.filter(
+    (member) => member?.memberId !== null && member?.memberId !== undefined,
+  );
+
+  if (validMembers.length !== workspace.members.length) {
+    workspace.members = validMembers;
+    await workspace.save();
+  }
+
+  return workspace;
+}
+
 const workspaceRepository = {
   ...crudRepository(Workspace),
   getAll: async function () {
-    return await Workspace.find().populate(WORKSPACE_POPULATE);
+    const workspaces = await Workspace.find().populate(WORKSPACE_POPULATE);
+    return await Promise.all(workspaces.map(pruneOrphanedMembers));
   },
-  getById: async function (id) {
-    return await Workspace.findById(id).populate(WORKSPACE_POPULATE);
+  getById: async function (id, options = {}) {
+    const query = Workspace.findById(id).populate(WORKSPACE_POPULATE);
+    if (options.session) {
+      query.session(options.session);
+    }
+    const workspace = await query;
+    return options.session ? workspace : await pruneOrphanedMembers(workspace);
+  },
+  getBasicByJoinCode: async function (joinCode) {
+    return await Workspace.findOne({ joinCode }).select(
+      "_id name description joinCode isActive",
+    );
   },
   update: async function (id, data) {
     return await Workspace.findByIdAndUpdate(id, data, {
@@ -99,6 +127,44 @@ const workspaceRepository = {
     await workspace.save();
     return await workspace.populate(WORKSPACE_POPULATE);
   },
+  /**
+   * Atomically pushes a member onto workspace.members only if the workspace is
+   * active and the user is not already present. Safe under transactions/concurrency.
+   */
+  addMemberAtomically: async function (
+    workspaceId,
+    memberId,
+    role = "member",
+    session = null,
+  ) {
+    const updateOpts = session ? { session } : {};
+    const result = await Workspace.updateOne(
+      {
+        _id: workspaceId,
+        isActive: { $ne: false },
+        "members.memberId": { $ne: memberId },
+      },
+      {
+        $push: {
+          members: {
+            memberId,
+            role,
+          },
+        },
+      },
+      updateOpts,
+    );
+
+    if (result.modifiedCount === 0) {
+      return null;
+    }
+
+    const query = Workspace.findById(workspaceId).populate(WORKSPACE_POPULATE);
+    if (session) {
+      query.session(session);
+    }
+    return await query;
+  },
   addChannelToWorkSpace: async function (workspaceId, channelName) {
     const workspace =
       await Workspace.findById(workspaceId).populate("channels");
@@ -137,7 +203,69 @@ const workspaceRepository = {
       "members.memberId": memberId,
     }).populate(WORKSPACE_POPULATE);
 
-    return workspaces;
+    return await Promise.all(workspaces.map(pruneOrphanedMembers));
+  },
+  getWorkspaceByChannelId: async function (channelId) {
+    return await Workspace.findOne({ channels: channelId }).populate(
+      WORKSPACE_POPULATE,
+    );
+  },
+  removeMemberFromWorkspace: async function (workspaceId, memberId) {
+    const workspace = await Workspace.findById(workspaceId);
+
+    if (!workspace) {
+      throw new ClientError({
+        explanation: "Invalid data sent by user",
+        message: "Workspace not found",
+        statusCode: StatusCodes.NOT_FOUND,
+      });
+    }
+
+    const initialLength = workspace.members.length;
+    workspace.members = workspace.members.filter(
+      (member) =>
+        (member.memberId?._id ?? member.memberId)?.toString() !==
+        memberId?.toString(),
+    );
+
+    if (workspace.members.length === initialLength) {
+      throw new ClientError({
+        explanation: "Invalid data sent by user",
+        message: "Member not found in the workspace",
+        statusCode: StatusCodes.NOT_FOUND,
+      });
+    }
+
+    await workspace.save();
+    return await workspace.populate(WORKSPACE_POPULATE);
+  },
+  removeChannelFromWorkspace: async function (workspaceId, channelId) {
+    const workspace = await Workspace.findById(workspaceId);
+
+    if (!workspace) {
+      throw new ClientError({
+        explanation: "Invalid data sent by user",
+        message: "Workspace not found",
+        statusCode: StatusCodes.NOT_FOUND,
+      });
+    }
+
+    const initialLength = workspace.channels.length;
+    workspace.channels = workspace.channels.filter(
+      (channel) => (channel?._id ?? channel)?.toString() !== channelId?.toString(),
+    );
+
+    if (workspace.channels.length === initialLength) {
+      throw new ClientError({
+        explanation: "Invalid data sent by user",
+        message: "Channel not found in the workspace",
+        statusCode: StatusCodes.NOT_FOUND,
+      });
+    }
+
+    await workspace.save();
+    await channelRepository.delete(channelId);
+    return await workspace.populate(WORKSPACE_POPULATE);
   },
 };
 

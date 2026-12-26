@@ -12,4 +12,19 @@ export const MessageRepository = {
 
     return messages;
   },
+  updateByIdPopulated: async function (id, data) {
+    return await Message.findByIdAndUpdate(id, data, {
+      returnDocument: "after",
+    }).populate("senderId", "username email avatar");
+  },
+  deleteByChannelId: async function (channelId) {
+    return await Message.deleteMany({ channelId });
+  },
+  deleteByWorkspaceAndChannels: async function (workspaceId, channelIds = []) {
+    const conditions = [{ workspaceId }];
+    if (channelIds.length > 0) {
+      conditions.push({ channelId: { $in: channelIds } });
+    }
+    return await Message.deleteMany({ $or: conditions });
+  },
 };

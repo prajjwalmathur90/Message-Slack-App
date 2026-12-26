@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+import { JOIN_CODE_REGEX } from "../utils/common/joinCode.js";
+
 const workspaceSchema = new mongoose.Schema(
   {
     name: {
@@ -26,6 +28,12 @@ const workspaceSchema = new mongoose.Schema(
     joinCode: {
       type: String,
       required: [true, "JoinCode is Required"],
+      unique: true,
+      match: [JOIN_CODE_REGEX, "Join code must be exactly 6 numeric digits"],
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
     channels: [
       {

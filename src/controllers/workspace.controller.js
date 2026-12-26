@@ -4,10 +4,13 @@ import {
   addChannelToWorkspaceService,
   addMemberToWorkspaceService,
   createWorkspaceService,
+  deleteChannelFromWorkspaceService,
   deleteWorkspaceService,
   getWorkspaceByJoinCodeService,
   getWorkspaceService,
   getWorkspacesUserIsMemberOfService,
+  removeMemberFromWorkspaceService,
+  updateChannelNameService,
   updateWorkspaceService,
 } from "../services/workspace.service.js";
 
@@ -99,6 +102,46 @@ export async function addChannelToWorkspaceController(req, res) {
   return res.status(StatusCodes.OK).json({
     success: true,
     message: "Channel added to workspace successfully",
+    data: response,
+  });
+}
+
+export async function updateChannelNameController(req, res) {
+  const response = await updateChannelNameService(
+    req.params.workspaceId,
+    req.params.channelId,
+    req.body.channelName,
+    req.user,
+  );
+  return res.status(StatusCodes.OK).json({
+    success: true,
+    message: "Channel updated successfully",
+    data: response,
+  });
+}
+
+export async function deleteChannelFromWorkspaceController(req, res) {
+  const response = await deleteChannelFromWorkspaceService(
+    req.params.workspaceId,
+    req.params.channelId,
+    req.user,
+  );
+  return res.status(StatusCodes.OK).json({
+    success: true,
+    message: "Channel deleted from workspace successfully",
+    data: response,
+  });
+}
+
+export async function removeMemberFromWorkspaceController(req, res) {
+  const response = await removeMemberFromWorkspaceService(
+    req.params.workspaceId,
+    req.params.memberId,
+    req.user,
+  );
+  return res.status(StatusCodes.OK).json({
+    success: true,
+    message: "Member removed from workspace successfully",
     data: response,
   });
 }
